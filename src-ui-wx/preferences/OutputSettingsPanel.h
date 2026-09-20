@@ -12,10 +12,12 @@
 
 //(*Headers(OutputSettingsPanel)
 #include <wx/panel.h>
+class wxButton;
 class wxCheckBox;
 class wxChoice;
 class wxGridBagSizer;
 class wxStaticText;
+class wxTextCtrl;
 //*)
 
 class xLightsFrame;
@@ -27,6 +29,7 @@ class OutputSettingsPanel: public wxPanel
 		virtual ~OutputSettingsPanel();
 
 		//(*Declarations(OutputSettingsPanel)
+		wxButton* ApplyBrightnessButton;
 		wxCheckBox* FrameSyncCheckBox;
 		wxChoice* DuplicateSuppressChoice;
 		wxChoice* ForceLocalIPChoice;
@@ -34,6 +37,7 @@ class OutputSettingsPanel: public wxPanel
 		wxChoice* ApprovalChoice;
 		wxChoice* xFadexScheduleChoice;
 		wxStaticText* StaticText1;
+		wxTextCtrl* DefaultMaxBrightnessText;
 		//*)
 
         virtual bool TransferDataFromWindow() override;
@@ -49,6 +53,8 @@ class OutputSettingsPanel: public wxPanel
 		static const long ID_CHOICE3;
 		static const long ID_CHOICE4;
 		static const long ID_CHOICE5;
+		static const long ID_TEXTCTRL1;
+		static const long ID_BUTTON1;
 		//*)
 
 	private:
@@ -61,6 +67,8 @@ class OutputSettingsPanel: public wxPanel
 		void OnxFadexScheduleChoiceSelect(wxCommandEvent& event);
 		void OnApprovalChoiceSelect(wxCommandEvent& event);
 		void OnNetworkAccessChoiceSelect(wxCommandEvent& event);
+		void OnDefaultMaxBrightnessText(wxCommandEvent& event);
+		void OnApplyBrightnessButtonClick(wxCommandEvent& event);
 		//*)
 
 		DECLARE_EVENT_TABLE()
