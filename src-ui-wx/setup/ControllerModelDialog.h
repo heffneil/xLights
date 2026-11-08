@@ -25,12 +25,16 @@
 #include <wx/colour.h>
 #include <wx/prntbase.h>
 
+#include <wx/button.h>
+
 #include <algorithm>
 #include <memory>
 #include <set>
+#include <string>
 #include <vector>
 
 #include "controllers/ControllerUploadData.h"
+#include "models/ControllerConnectionHistory.h"
 
 class ControllerModelDialog;
 class Output;
@@ -123,7 +127,15 @@ class ControllerModelDialog: public wxDialog
 	wxPaperSize _printPaperId = wxPAPER_LETTER;
 	wxPrintOrientation _printOrientation = wxPORTRAIT;
 	Model* _lastDropped = nullptr;
+
+	ControllerConnectionHistory _history;
+	bool _closeDecided = false;
+	wxButton* _undoButton = nullptr;
 	#pragma endregion
+
+	void ApplyRestoredConnections(const std::vector<std::string>& changed);
+	void UndoLastChange();
+	void OnVisualiserClose(wxCloseEvent& event);
 
 	void DropModelFromModelsPaneOnModel(ModelCMObject* dropped, Model* on, bool rhs);
 	BaseCMObject* GetControllerCMObjectAt(wxPoint mouse, wxPoint adjustedMouse);
@@ -313,7 +325,6 @@ class ControllerModelDialog: public wxDialog
 		void ClearVisualiserHighlight();
 
 	private:
-		void OnVisualiserClose(wxCloseEvent& event);
 		// True when the controller this was opened for still exists.
 		bool ControllerStillExists() const;
 
