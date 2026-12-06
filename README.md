@@ -1,0 +1,37 @@
+# xLights — heffneil `dev` build
+
+This branch is the build behind **xLights Dev**, my daily-driver copy of xLights.
+It is the official **2026.21** release with my open pull requests applied on top,
+so I can use them before they're merged upstream.
+
+- **Base:** release tag [`2026.21`](https://github.com/xLightsSequencer/xLights/releases/tag/2026.21) (Nov 24 2026), rebased from 2026.20 on Dec 1 2026
+- **Added:** 13 commits from 10 open PRs, listed below — none of them are in 2026.21
+- Upstream code, docs and build instructions are unchanged: see `README.txt` and `README.osx` / `README.linux` / `README.windows`
+- This branch is force-pushed whenever it's rebuilt on a new release. Don't base work on it — use `master` (kept in sync with upstream)
+
+## What's in this build that isn't in 2026.21
+
+| PR | Change |
+|---|---|
+| [#7287](https://github.com/xLightsSequencer/xLights/pull/7287) | **Settings:** changes aren't lost or missed when several copies of xLights are open |
+| [#7107](https://github.com/xLightsSequencer/xLights/pull/7107) | **Preferences:** a *Default Max Brightness* setting applied to newly added controllers |
+| [#6763](https://github.com/xLightsSequencer/xLights/pull/6763) | **Layout:** Wiring View and Node Layout open as modeless windows, so xLights stays usable behind them |
+| [#7104](https://github.com/xLightsSequencer/xLights/pull/7104) | **Controller Visualiser:** opens in its own window; Escape closes it |
+| [#7337](https://github.com/xLightsSequencer/xLights/pull/7337) | **Controller Visualiser:** Undo, Cancel and Save; Save writes the layout and the button turns red while there are unsaved changes |
+| [#7311](https://github.com/xLightsSequencer/xLights/pull/7311) | **FPP Connect:** *Only My Controllers* option skips network-wide discovery and lists only the controllers in your setup |
+| [#7317](https://github.com/xLightsSequencer/xLights/pull/7317) | **Replace Model:** option to keep the target model's # strings and start nodes |
+| [#7364](https://github.com/xLightsSequencer/xLights/pull/7364) | **State effect:** state names match exactly (case-sensitive), with older sequences still working |
+| [#7463](https://github.com/xLightsSequencer/xLights/pull/7463) | **Test dialog:** the right pane shows the selected model, with checked nodes, submodels and states lit |
+| [#7464](https://github.com/xLightsSequencer/xLights/pull/7464) | **Test dialog:** node numbers drawn on the model previews, with a *Node numbers* checkbox (off by default for models over 1,000 nodes) |
+
+### Merge notes for 2026.21
+
+Two commits needed hand-merging against changes in 2026.21:
+
+- **#7337** — the iPad bridge (`src-iPad/Bridge/XLSequenceDocument.mm`) gained a new include upstream; both includes kept.
+- **#7311** — 2026.21 changed FPP Connect to keep its discovery delegate as a member (`_discoveryDelegate`). The *Only My Controllers* flag and the drop-missing-on-rediscover logic were applied on top of that.
+
+## Already merged upstream (no longer carried here)
+
+Merged PRs drop off this branch at the next rebuild. Since 2026.20 that includes
+[#7394](https://github.com/xLightsSequencer/xLights/pull/7394) (FPP upload progress), which shipped in 2026.21.
