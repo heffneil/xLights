@@ -46,6 +46,7 @@
 #include <wx/dataview.h>
 #include <wx/treebase.h>
 #include <wx/colordlg.h>
+#include <wx/filedlg.h>
 #include <wx/numdlg.h>
 #include <wx/statline.h>
 
@@ -6176,16 +6177,26 @@ static Model* GetXlightsModel(Model* model, std::string& last_model, xLightsFram
                 return model;
             }
         } else {
-            std::string filename;
-            if (auto* ui = xlights->GetUICallbacks()) {
-                filename = ui->PromptForFile("Choose model file",
-                    "xLights Model files (*.xmodel)|*.xmodel|LOR prop files (*.lff;*.lpf)|*.lff;*.lpf|General Device Type Format (*.gdtf)|*.gdtf");
+            wxFileDialog fd(xlights, _("Choose model file(s)"), wxEmptyString, wxEmptyString,
+                            "xLights Model files (*.xmodel)|*.xmodel|LOR prop files (*.lff;*.lpf)|*.lff;*.lpf|General Device Type Format (*.gdtf)|*.gdtf",
+                            wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_MULTIPLE);
+            wxArrayString paths;
+            if (fd.ShowModal() == wxID_OK) {
+                fd.GetPaths(paths);
             }
-            if (filename.empty()) {
+            if (paths.IsEmpty()) {
                 cancelled = true;
                 return model;
             }
-            last_model = filename;
+            last_model = paths[0].ToStdString(wxConvUTF8);
+            if (additionalModels != nullptr) {
+                additionalModels->clear();
+                for (size_t i = 1; i < paths.size(); ++i) {
+                    DownloadedModelInfo info;
+                    info.modelFile = paths[i].ToStdString(wxConvUTF8);
+                    additionalModels->push_back(info);
+                }
+            }
 
             std::string last_model_lower = last_model;
             std::transform(last_model_lower.begin(), last_model_lower.end(), last_model_lower.begin(), ::tolower);
@@ -6728,7 +6739,7 @@ void LayoutPanel::FinalizeModel()
 
         _newModel->SetLayoutGroup(currentLayoutGroup == "All Models" ? "Default" : currentLayoutGroup);
 
-        // Process additional models from multi-select download
+        // Additional models from a multi-select download or a multi-file import, placed left to right
         if (!additionalModels.empty()) {
             // Space each model by the actual width of its left neighbour (in layout units)
             // plus a small padding, so batch placement scales with model size rather than
@@ -6738,6 +6749,40 @@ void LayoutPanel::FinalizeModel()
 
             float previousWidth = std::max(_newModel->GetRestorableMWidth(), BATCH_PLACEMENT_MIN_OFFSET);
             float currentX = firstModelPos.x + previousWidth + BATCH_PLACEMENT_PADDING;
+            // Start past the rest of the first file's models when it held several (placed below)
+            for (Model* em : additionalModelObjects) {
+                if (em == nullptr) continue;
+                float right = firstModelPos.x + (em->GetBaseObjectScreenLocation().GetWorldPosition().x - multiModelAnchor.x) +
+                              std::max(em->GetRestorableMWidth(), BATCH_PLACEMENT_MIN_OFFSET);
+                currentX = std::max(currentX, right + BATCH_PLACEMENT_PADDING);
+            }
+            const std::string layoutGroup = currentLayoutGroup == "All Models" ? "Default" : currentLayoutGroup;
+            std::vector<std::string> skippedFiles;
+            std::vector<std::string> failedFiles;
+
+            // CreateDefaultModelFromSavedModelNode frees the model it is handed (also when it
+            // throws or returns nullptr), so a failed load must not delete it again.
+            auto loadExtraModel = [this](pugi::xml_node node, const std::string& path) -> Model* {
+                bool extraCancelled = false;
+                xlights->GetOutputModelManager()->DisableASAPWork(true);
+                Model* extraModel = xlights->AllModels.CreateDefaultModel("Custom", "1");
+                xlights->GetOutputModelManager()->DisableASAPWork(false);
+                if (extraModel == nullptr) return nullptr;
+                extraModel->SetStartChannel("1");
+                try {
+                    extraModel = extraModel->CreateDefaultModelFromSavedModelNode(extraModel, node, xlights->AllModels, extraCancelled);
+                } catch (const std::exception& e) {
+                    spdlog::error("Unable to load additional model from '{}': {}", path, e.what());
+                    return nullptr;
+                }
+                if (extraCancelled || extraModel == nullptr) return nullptr;
+                // Same start-channel reset as the primary model in GetXlightsModel
+                const std::string& sc = extraModel->GetModelStartChannel();
+                if (!extraModel->HasIndividualStartChannels() && (sc.empty() || (sc[0] != '@' && sc[0] != '>'))) {
+                    extraModel->SetControllerName(NO_CONTROLLER, true);
+                }
+                return extraModel;
+            };
 
             for (const auto& modelInfo : additionalModels) {
                 std::string extraModelPath = modelInfo.modelFile;
@@ -6746,51 +6791,87 @@ void LayoutPanel::FinalizeModel()
                 std::string extraModelLower = extraModelPath;
                 std::transform(extraModelLower.begin(), extraModelLower.end(), extraModelLower.begin(),
                                [](unsigned char c) { return std::tolower(c); });
-                if (!extraModelLower.ends_with(".xmodel")) continue;
+                if (!extraModelLower.ends_with(".xmodel")) {
+                    skippedFiles.push_back(extraModelPath);
+                    continue;
+                }
 
                 pugi::xml_document extraDoc;
                 extraDoc.load_file(extraModelPath.c_str());
-                if (!extraDoc.document_element()) continue;
-                XModelFiles::Unpack(extraDoc.document_element(), xlights->GetShowDirectory());
+                pugi::xml_node root = extraDoc.document_element();
+                if (!root) {
+                    failedFiles.push_back(extraModelPath);
+                    continue;
+                }
+                XModelFiles::Unpack(root, xlights->GetShowDirectory());
 
-                bool extraCancelled = false;
-                xlights->GetOutputModelManager()->DisableASAPWork(true);
-                Model* extraModel = xlights->AllModels.CreateDefaultModel("Custom", "1");
-                xlights->GetOutputModelManager()->DisableASAPWork(false);
+                if (std::string_view(root.name()) != "models") {
+                    Model* extraModel = loadExtraModel(root, extraModelPath);
+                    if (extraModel == nullptr) {
+                        failedFiles.push_back(extraModelPath);
+                        continue;
+                    }
+                    extraModel->GetBaseObjectScreenLocation().SetWorldPosition(glm::vec3(currentX, firstModelPos.y, firstModelPos.z));
+                    extraModel->SetLayoutGroup(layoutGroup);
+                    xlights->AllModels.AddModel(extraModel);
 
-                if (extraModel == nullptr) continue;
-
-                extraModel->SetStartChannel("1");
-                // CreateDefaultModelFromSavedModelNode takes ownership of extraModel and deletes
-                // it internally before returning a newly deserialized model. On failure it returns
-                // nullptr having already freed the passed-in pointer, so we must NOT delete
-                // extraModel here (would double-delete). Match the primary model path which also
-                // just returns without manual cleanup. The deserializer throws on a malformed
-                // file (after freeing extraModel), so catch it or it escapes FinalizeModel.
-                try {
-                    extraModel = extraModel->CreateDefaultModelFromSavedModelNode(extraModel, extraDoc.document_element(), xlights->AllModels, extraCancelled);
-                } catch (const std::exception& e) {
-                    spdlog::error("Unable to load additional model from '{}': {}", extraModelPath, e.what());
+                    // Advance past this model's own width so the next one sits beside it
+                    float thisWidth = std::max(extraModel->GetRestorableMWidth(), BATCH_PLACEMENT_MIN_OFFSET);
+                    currentX += thisWidth + BATCH_PLACEMENT_PADDING;
                     continue;
                 }
 
-                if (extraCancelled || extraModel == nullptr) {
+                // Multi-model .xmodel: keep the models' positions relative to each other
+                std::vector<std::pair<Model*, glm::vec3>> loaded;
+                std::map<std::string, std::string> renames;
+                for (pugi::xml_node child = root.first_child(); child; child = child.next_sibling()) {
+                    if (child.type() != pugi::node_element) continue;
+                    Model* extraModel = loadExtraModel(child, extraModelPath);
+                    if (extraModel == nullptr) continue;
+                    glm::vec3 filePos(child.attribute("WorldPosX").as_float(0.0f),
+                                      child.attribute("WorldPosY").as_float(0.0f),
+                                      child.attribute("WorldPosZ").as_float(0.0f));
+                    loaded.emplace_back(extraModel, filePos);
+                    renames[child.attribute("name").as_string()] = extraModel->GetName();
+                }
+                if (loaded.empty()) {
+                    failedFiles.push_back(extraModelPath);
                     continue;
                 }
-
-                // Reset controller name to NO_CONTROLLER so ReworkStartChannel auto-assigns
-                // a correct start channel (matches behavior in GetXlightsModel for the primary model)
-                extraModel->SetControllerName(NO_CONTROLLER, true);
-
-                extraModel->GetBaseObjectScreenLocation().SetWorldPosition(glm::vec3(currentX, firstModelPos.y, firstModelPos.z));
-                extraModel->SetLayoutGroup(currentLayoutGroup == "All Models" ? "Default" : currentLayoutGroup);
-                xlights->AllModels.AddModel(extraModel);
-
-                // Advance past this model's own width so the next one sits beside it
-                float thisWidth = std::max(extraModel->GetRestorableMWidth(), BATCH_PLACEMENT_MIN_OFFSET);
-                currentX += thisWidth + BATCH_PLACEMENT_PADDING;
+                glm::vec3 anchor = loaded.front().second;
+                for (const auto& [m, p] : loaded) {
+                    anchor = glm::min(anchor, p);
+                }
+                float groupRight = currentX;
+                for (const auto& [m, p] : loaded) {
+                    glm::vec3 newPos(currentX + (p.x - anchor.x), firstModelPos.y + (p.y - anchor.y), firstModelPos.z + (p.z - anchor.z));
+                    m->GetBaseObjectScreenLocation().SetWorldPosition(newPos);
+                    m->SetLayoutGroup(layoutGroup);
+                    xlights->AllModels.AddModel(m);
+                    groupRight = std::max(groupRight, newPos.x + std::max(m->GetRestorableMWidth(), BATCH_PLACEMENT_MIN_OFFSET));
+                }
+                xlights->AllModels.RemapMotionParents(renames);
+                currentX = groupRight + BATCH_PLACEMENT_PADDING;
             }
             xlights->GetOutputModelManager()->AddASAPWork(OutputModelManager::WORK_MODELS_REWORK_STARTCHANNELS, "FinalizeModel");
+
+            if (!skippedFiles.empty() || !failedFiles.empty()) {
+                std::string msg;
+                if (!failedFiles.empty()) {
+                    msg += "These model files could not be loaded:\n";
+                    for (const auto& f : failedFiles) {
+                        msg += "\n" + f;
+                    }
+                }
+                if (!skippedFiles.empty()) {
+                    if (!msg.empty()) msg += "\n\n";
+                    msg += "Only .xmodel files can be imported several at a time; import these LOR/GDTF files one at a time:\n";
+                    for (const auto& f : skippedFiles) {
+                        msg += "\n" + f;
+                    }
+                }
+                DisplayWarning(msg, this);
+            }
         }
 
         if (!additionalModelObjects.empty()) {
