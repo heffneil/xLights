@@ -37,6 +37,10 @@ Drawing a new matrix on the Layout asks for its size:
 
 <img src="docs/dev-screenshots/new-matrix.png" alt="New Matrix dialog: Pixels wide, Pixels tall, Direction, # Strings" width="540">
 
+Plain matrices are then edited by Width, Height and # Strings instead of Nodes/String and Strands/String:
+
+<img src="docs/dev-screenshots/matrix-props.png" alt="Model Properties for a matrix: Direction, Width, Height, # Strings" width="600">
+
 ### Merge notes for 2026.21
 
 Two commits needed hand-merging against changes in 2026.21:
