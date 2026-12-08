@@ -31,6 +31,12 @@ so I can use them before they're merged upstream.
 | Multi-file model import | **Layout:** the model-file picker accepts several `.xmodel` files at once; they're placed side by side, and any that fail to load are listed |
 | Matrix builder | **Layout:** drawing a new matrix asks for Width, Height, Direction and # Strings; plain matrices are edited the same way, with per-string Start Nodes for uneven splits |
 
+#### Matrix builder
+
+Drawing a new matrix on the Layout asks for its size:
+
+<img src="docs/dev-screenshots/new-matrix.png" alt="New Matrix dialog: Pixels wide, Pixels tall, Direction, # Strings" width="540">
+
 ### Merge notes for 2026.21
 
 Two commits needed hand-merging against changes in 2026.21:
