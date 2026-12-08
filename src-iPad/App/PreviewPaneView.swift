@@ -386,6 +386,8 @@ struct PreviewPaneView: UIViewRepresentable {
         /// rather than the camera. Set in .began, cleared in .ended.
         var draggingLayoutModel: Bool = false
         var layoutDragModelName: String? = nil
+        /// A matrix created by drag; its size prompt opens once the drag ends.
+        var pendingNewMatrixName: String? = nil
         /// J-13 — drag-to-move a selected view object. Mirrors
         /// `draggingLayoutModel` but routes through
         /// `bridge.moveViewObject` rather than `moveModel`.
@@ -804,6 +806,9 @@ struct PreviewPaneView: UIViewRepresentable {
                         for: viewModel.document) {
                         viewModel.layoutPendingNewModelType = nil
                         viewModel.layoutSelectSingle(newName)
+                        if pendingType == "Matrix" {
+                            pendingNewMatrixName = newName
+                        }
                         // Polyline-style models enter mid-create
                         // mode after this drag; the .ended branch
                         // keeps the in-progress flag set so the
@@ -1091,6 +1096,10 @@ struct PreviewPaneView: UIViewRepresentable {
                 draggingLayoutModel = false
                 draggingLayoutHandle = -1
                 layoutDragModelName = nil
+                if let matrix = pendingNewMatrixName, let viewModel {
+                    pendingNewMatrixName = nil
+                    viewModel.layoutNewMatrixToSize = matrix
+                }
             default:
                 break
             }
@@ -1536,6 +1545,9 @@ struct PreviewPaneView: UIViewRepresentable {
                                                      for: viewModel.document) {
                     viewModel.layoutPendingNewModelType = nil
                     viewModel.layoutSelectSingle(newName)
+                    if type == "Matrix" {
+                        viewModel.layoutNewMatrixToSize = newName
+                    }
                     // Polyline-style models stay in "append vertex"
                     // mode until the user taps Done. Single-vertex
                     // models commit the BeginCreate session here.

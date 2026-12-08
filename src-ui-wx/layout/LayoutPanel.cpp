@@ -66,6 +66,7 @@
 #include "models/ModelImages.h"
 #include "models/SubModel.h"
 #include "models/PolyLineModel.h"
+#include "models/MatrixModel.h"
 #include "models/ModelGroup.h"
 #include "models/ViewObject.h"
 #include "models/RulerObject.h"
@@ -107,6 +108,7 @@
 
 #include "layout/LayoutUtils.h"
 #include "layout/ReplaceModelDialog.h"
+#include "layout/NewMatrixDialog.h"
 #include "layout/ControllerListPanel.h"
 #include "shared/utils/TreeListColumnVisibility.h"
 #include "shared/utils/BitmapCache.h"
@@ -6430,6 +6432,18 @@ void LayoutPanel::FinalizeModel()
             if (b->GetState() == 1)
             {
                 _lastXlightsModel = "";
+            }
+        }
+        if (b != nullptr && b->GetModelType() == "Matrix") {
+            if (auto* matrix = dynamic_cast<MatrixModel*>(_newModel)) {
+                NewMatrixDialog dlg(this);
+                if (dlg.ShowModal() == wxID_OK && _newModel == matrix) {
+                    dlg.SaveAsDefaults();
+                    matrix->SetVertical(dlg.IsVertical());
+                    matrix->SetMatrixPorts(dlg.GetStrings());
+                    matrix->SetMatrixSize(dlg.GetMatrixWidth(), dlg.GetMatrixHeight());
+                    matrix->Setup();
+                }
             }
         }
         xlights->AddTraceMessage("LayoutPanel::FinalizeModel Adding the model.");
