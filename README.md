@@ -31,7 +31,9 @@ so I can use them before they're merged upstream.
 | Multi-file model import | **Layout:** the model-file picker accepts several `.xmodel` files at once; they're placed side by side, and any that fail to load are listed |
 | Matrix builder | **Layout:** drawing a new matrix asks for Width, Height, Direction and # Strings; plain matrices are edited the same way, with per-string Start Nodes for uneven splits |
 
-#### Multi-file model import
+## Screenshots
+
+### Multi-file model import
 
 Select several `.xmodel` files in the model-file picker:
 
@@ -41,7 +43,7 @@ They're all added at once, placed side by side:
 
 <img src="docs/dev-screenshots/multi-import-result.png" alt="Three imported Coroworks models placed side by side on the Layout" width="900">
 
-#### Matrix builder
+### Matrix builder
 
 Drawing a new matrix on the Layout asks for its size:
 
@@ -50,6 +52,12 @@ Drawing a new matrix on the Layout asks for its size:
 Plain matrices are then edited by Width, Height and # Strings instead of Nodes/String and Strands/String:
 
 <img src="docs/dev-screenshots/matrix-props.png" alt="Model Properties for a matrix: Direction, Width, Height, # Strings" width="600">
+
+### Test dialog — model preview with node numbers ([#7463](https://github.com/xLightsSequencer/xLights/pull/7463), [#7464](https://github.com/xLightsSequencer/xLights/pull/7464))
+
+<img src="docs/dev-screenshots/test-dialog-node-numbers.png" alt="Test Lights dialog showing a model preview with every node numbered" width="900">
+
+## Notes
 
 ### Merge notes for 2026.21
 
