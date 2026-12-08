@@ -31,6 +31,16 @@ so I can use them before they're merged upstream.
 | Multi-file model import | **Layout:** the model-file picker accepts several `.xmodel` files at once; they're placed side by side, and any that fail to load are listed |
 | Matrix builder | **Layout:** drawing a new matrix asks for Width, Height, Direction and # Strings; plain matrices are edited the same way, with per-string Start Nodes for uneven splits |
 
+#### Multi-file model import
+
+Select several `.xmodel` files in the model-file picker:
+
+<img src="docs/dev-screenshots/multi-import-picker.png" alt="Choose model file(s) picker with three xmodel files selected" width="760">
+
+They're all added at once, placed side by side:
+
+<img src="docs/dev-screenshots/multi-import-result.png" alt="Three imported Coroworks models placed side by side on the Layout" width="900">
+
 #### Matrix builder
 
 Drawing a new matrix on the Layout asks for its size:
