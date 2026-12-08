@@ -5,7 +5,7 @@ It is the official **2026.21** release with my open pull requests applied on top
 so I can use them before they're merged upstream.
 
 - **Base:** release tag [`2026.21`](https://github.com/xLightsSequencer/xLights/releases/tag/2026.21) (Nov 24 2026), rebased from 2026.20 on Dec 1 2026
-- **Added:** 13 commits from 10 open PRs, listed below — none of them are in 2026.21
+- **Added:** 10 open PRs plus 2 features not yet submitted as PRs, listed below — none of them are in 2026.21
 - Upstream code, docs and build instructions are unchanged: see `README.txt` and `README.osx` / `README.linux` / `README.windows`
 - This branch is force-pushed whenever it's rebuilt on a new release. Don't base work on it — use `master` (kept in sync with upstream)
 
@@ -23,6 +23,13 @@ so I can use them before they're merged upstream.
 | [#7364](https://github.com/xLightsSequencer/xLights/pull/7364) | **State effect:** state names match exactly (case-sensitive), with older sequences still working |
 | [#7463](https://github.com/xLightsSequencer/xLights/pull/7463) | **Test dialog:** the right pane shows the selected model, with checked nodes, submodels and states lit |
 | [#7464](https://github.com/xLightsSequencer/xLights/pull/7464) | **Test dialog:** node numbers drawn on the model previews, with a *Node numbers* checkbox (off by default for models over 1,000 nodes) |
+
+### Features not yet submitted upstream
+
+| Feature | Change |
+|---|---|
+| Multi-file model import | **Layout:** the model-file picker accepts several `.xmodel` files at once; they're placed side by side, and any that fail to load are listed |
+| Matrix builder | **Layout:** drawing a new matrix asks for Width, Height, Direction and # Strings; plain matrices are edited the same way, with per-string Start Nodes for uneven splits |
 
 ### Merge notes for 2026.21
 
