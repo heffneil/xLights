@@ -1,15 +1,15 @@
 # xLights — heffneil `dev` build
 
 This branch is the build behind **xLights Dev**, my daily-driver copy of xLights.
-It is the official **2026.21** release with my open pull requests applied on top,
+It is the official **2026.22** release with my open pull requests applied on top,
 so I can use them before they're merged upstream.
 
-- **Base:** release tag [`2026.21`](https://github.com/xLightsSequencer/xLights/releases/tag/2026.21) (Nov 24 2026), rebased from 2026.20 on Dec 1 2026
-- **Added:** 10 open PRs plus 2 features not yet submitted as PRs, listed below — none of them are in 2026.21
+- **Base:** release tag [`2026.22`](https://github.com/xLightsSequencer/xLights/releases/tag/2026.22) (Dec 8 2026), rebased from 2026.21 on Dec 9 2026
+- **Added:** 9 open PRs, 2 features not yet submitted as PRs, and 1 upstream fix merged after 2026.22, listed below — none of them are in 2026.22
 - Upstream code, docs and build instructions are unchanged: see `README.txt` and `README.osx` / `README.linux` / `README.windows`
 - This branch is force-pushed whenever it's rebuilt on a new release. Don't base work on it — use `master` (kept in sync with upstream)
 
-## What's in this build that isn't in 2026.21
+## What's in this build that isn't in 2026.22
 
 | PR | Change |
 |---|---|
@@ -20,9 +20,14 @@ so I can use them before they're merged upstream.
 | [#7337](https://github.com/xLightsSequencer/xLights/pull/7337) | **Controller Visualiser:** Undo, Cancel and Save; Save writes the layout and the button turns red while there are unsaved changes |
 | [#7311](https://github.com/xLightsSequencer/xLights/pull/7311) | **FPP Connect:** *Only My Controllers* option skips network-wide discovery and lists only the controllers in your setup |
 | [#7317](https://github.com/xLightsSequencer/xLights/pull/7317) | **Replace Model:** option to keep the target model's # strings and start nodes |
-| [#7364](https://github.com/xLightsSequencer/xLights/pull/7364) | **State effect:** state names match exactly (case-sensitive), with older sequences still working |
 | [#7463](https://github.com/xLightsSequencer/xLights/pull/7463) | **Test dialog:** the right pane shows the selected model, with checked nodes, submodels and states lit |
 | [#7464](https://github.com/xLightsSequencer/xLights/pull/7464) | **Test dialog:** node numbers drawn on the model previews, with a *Node numbers* checkbox (off by default for models over 1,000 nodes) |
+
+### Upstream fix merged after 2026.22
+
+| PR | Change |
+|---|---|
+| [#7502](https://github.com/xLightsSequencer/xLights/pull/7502) (Daryl Erwin) | **States:** state names are lowercased on load and on save from the iPad editor, so mixed-case names from `.xmodel`/GDTF imports render in the State effect. Replaces my closed #7364 |
 
 ### Features not yet submitted upstream
 
@@ -63,14 +68,15 @@ On the Models tab, the selected model is shown whole in the right pane:
 
 ## Notes
 
-### Merge notes for 2026.21
+### Merge notes for 2026.22
 
-Two commits needed hand-merging against changes in 2026.21:
+Two commits needed hand-merging against changes in 2026.22:
 
-- **#7337** — the iPad bridge (`src-iPad/Bridge/XLSequenceDocument.mm`) gained a new include upstream; both includes kept.
-- **#7311** — 2026.21 changed FPP Connect to keep its discovery delegate as a member (`_discoveryDelegate`). The *Only My Controllers* flag and the drop-missing-on-rediscover logic were applied on top of that.
+- **#7107** — 2026.22 added *API Edit Approval* and *API Access From* to the Output preferences page, in the rows Default Max Brightness used. Both kept; Default Max Brightness and its Apply button moved below them (code and `.wxs`).
+- **Multi-file model import** — 2026.22 unpacks the media files bundled in an `.xmodel` on import. The same unpack step was added to the additional-files loop.
 
 ## Already merged upstream (no longer carried here)
 
 Merged PRs drop off this branch at the next rebuild. Since 2026.20 that includes
 [#7394](https://github.com/xLightsSequencer/xLights/pull/7394) (FPP upload progress), which shipped in 2026.21.
+[#7364](https://github.com/xLightsSequencer/xLights/pull/7364) (State effect exact-case matching) was closed instead, replaced by #7502 above.
