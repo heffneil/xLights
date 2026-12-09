@@ -57,6 +57,10 @@ Plain matrices are then edited by Width, Height and # Strings instead of Nodes/S
 
 <img src="docs/dev-screenshots/test-dialog-node-numbers.png" alt="Test Lights dialog showing a model preview with every node numbered" width="900">
 
+On the Models tab, the selected model is shown whole in the right pane:
+
+<img src="docs/dev-screenshots/test-dialog-models-tab.png" alt="Test Lights Models tab with the selected model fitted in the right pane, node numbers on" width="900">
+
 ## Notes
 
 ### Merge notes for 2026.21
